@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -107,7 +108,12 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searched by remember { mutableStateOf(false) }
+    var resolving by remember { mutableStateOf(false) }
+    var playerUrl by remember { mutableStateOf<String?>(null) }
+    var playerTitle by remember { mutableStateOf("") }
+    var playError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(query) {
         delay(450)
@@ -148,9 +154,7 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(films, key = { it.identifier }) { film ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(film.itemUrl)))
-                        },
+                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = ArchivePanel),
                         shape = RoundedCornerShape(14.dp)
                     ) {
@@ -159,17 +163,51 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                             Text(film.year.ifBlank { "Year not listed" }, color = ArchiveMuted, fontSize = 11.sp)
                             Text(film.description.ifBlank { "No description supplied by the archive." }, color = androidx.compose.ui.graphics.Color(0xFFD0D5E0), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             Text("Licence metadata: " + film.licenseUrl, color = ArchiveAccent, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("Open source record ↗", color = ArchiveAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    enabled = !resolving,
+                                    onClick = {
+                                        scope.launch {
+                                            resolving = true
+                                            playError = null
+                                            try {
+                                                val video = resolveArchiveVideo(film.identifier)
+                                                playerTitle = film.title
+                                                playerUrl = video.url
+                                            } catch (e: Exception) {
+                                                playError = e.message ?: "Could not prepare this video."
+                                            }
+                                            resolving = false
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = ArchiveAccent),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp)
+                                ) {
+                                    Text(if (resolving) "Checking…" else "Play", fontSize = 12.sp)
+                                }
+                                TextButton(
+                                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(film.itemUrl))) },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)
+                                ) {
+                                    Text("Source record ↗", color = ArchiveAccent, fontSize = 11.sp)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+        playError?.let {
+            Text(it, color = androidx.compose.ui.graphics.Color(0xFFFF8A80), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+        }
         Text(
-            "Archive licence metadata is supplied with each item and is not independent legal verification. Review the source record and licence terms before redistribution, streaming or offline downloads.",
+            "Only items whose archive metadata shows a supported public-domain or Creative Commons licence are eligible for in-app playback. Metadata is not independent legal verification; review the source record. Offline downloads are not implemented yet.",
             color = ArchiveMuted,
             fontSize = 10.sp,
             modifier = Modifier.padding(vertical = 8.dp)
         )
+    }
+    playerUrl?.let { url ->
+        ArchivePlayerDialog(title = playerTitle, videoUrl = url, onDismiss = { playerUrl = null })
     }
 }
