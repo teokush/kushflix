@@ -269,6 +269,30 @@ private fun ExploreScreen(
     onSelect: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var openArchive by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(selected = !openArchive, onClick = { openArchive = false }, label = { Text("TMDB catalogue") })
+            FilterChip(selected = openArchive, onClick = { openArchive = true }, label = { Text("Open films") })
+        }
+        if (openArchive) {
+            OpenFilmCatalogScreen(Modifier.weight(1f))
+        } else {
+            TmdbExploreScreen(query, onQuery, onSelect, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun TmdbExploreScreen(
+    query: String,
+    onQuery: (String) -> Unit,
+    onSelect: (CatalogItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val genres = listOf("All" to 0, "Action" to 28, "Drama" to 18, "Comedy" to 35, "Documentary" to 99, "Animation" to 16, "Family" to 10751)
     var selectedGenre by remember { mutableIntStateOf(0) }
     var results by remember { mutableStateOf<List<CatalogItem>>(emptyList()) }
