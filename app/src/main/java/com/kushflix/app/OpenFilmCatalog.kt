@@ -24,6 +24,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+private val ArchivePanel = androidx.compose.ui.graphics.Color(0xFF151B2A)
+private val ArchiveAccent = androidx.compose.ui.graphics.Color(0xFF7657FF)
+private val ArchiveMuted = androidx.compose.ui.graphics.Color(0xFF9AA4B8)
+
 private data class ArchiveFilm(
     val identifier: String,
     val title: String,
@@ -122,40 +126,40 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(18.dp))
         Text("Open films", color = androidx.compose.ui.graphics.Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(5.dp))
-        Text("Discover films with public-domain or selected Creative Commons licence metadata.", color = Muted, fontSize = 12.sp)
+        Text("Discover films with public-domain or selected Creative Commons licence metadata.", color = ArchiveMuted, fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search open-film titles", color = Muted) },
+            placeholder = { Text("Search open-film titles", color = ArchiveMuted) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp)
         )
         Spacer(Modifier.height(10.dp))
-        Text("Source: Internet Archive • sorted by downloads", color = Muted, fontSize = 11.sp)
+        Text("Source: Internet Archive • sorted by downloads", color = ArchiveMuted, fontSize = 11.sp)
         Spacer(Modifier.height(10.dp))
         when {
             loading && films.isEmpty() -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Accent)
+                CircularProgressIndicator(color = ArchiveAccent)
             }
             error != null -> Text(error!!, color = androidx.compose.ui.graphics.Color(0xFFFF8A80), modifier = Modifier.padding(12.dp))
-            films.isEmpty() && searched -> Text("No matching titles found. Try a broader search.", color = Muted, modifier = Modifier.padding(12.dp))
+            films.isEmpty() && searched -> Text("No matching titles found. Try a broader search.", color = ArchiveMuted, modifier = Modifier.padding(12.dp))
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(films, key = { it.identifier }) { film ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(film.itemUrl)))
                         },
-                        colors = CardDefaults.cardColors(containerColor = Panel),
+                        colors = CardDefaults.cardColors(containerColor = ArchivePanel),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(film.title, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(film.year.ifBlank { "Year not listed" }, color = Muted, fontSize = 11.sp)
+                            Text(film.year.ifBlank { "Year not listed" }, color = ArchiveMuted, fontSize = 11.sp)
                             Text(film.description.ifBlank { "No description supplied by the archive." }, color = androidx.compose.ui.graphics.Color(0xFFD0D5E0), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            Text("Licence metadata: " + film.licenseUrl, color = Accent, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("Open source record ↗", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Licence metadata: " + film.licenseUrl, color = ArchiveAccent, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text("Open source record ↗", color = ArchiveAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -163,7 +167,7 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
         }
         Text(
             "Archive licence metadata is supplied with each item and is not independent legal verification. Review the source record and licence terms before redistribution, streaming or offline downloads.",
-            color = Muted,
+            color = ArchiveMuted,
             fontSize = 10.sp,
             modifier = Modifier.padding(vertical = 8.dp)
         )
