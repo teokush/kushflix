@@ -159,11 +159,7 @@ fun KushflixApp() {
                 0 -> HomeScreen(query, { query = it }, { selectedTab = 1 }, { selectedItem = it }, Modifier.padding(padding))
                 1 -> ExploreScreen(query, { query = it }, { selectedItem = it }, Modifier.padding(padding))
                 2 -> SimpleScreen("Your downloads", "Offline titles will appear here once licensed download support is added.", Modifier.padding(padding))
-                else -> SimpleScreen(
-                    "Your profile",
-                    "KUSHFLIX catalogue data and images are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
-                    Modifier.padding(padding)
-                )
+                else -> ProfileScreen(Modifier.padding(padding))
             }
             selectedItem?.let { item ->
                 AlertDialog(
@@ -174,7 +170,7 @@ fun KushflixApp() {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${item.year}  •  ${if (item.mediaType == "tv") "Series" else "Movie"}  •  ★ ${"%.1f".format(item.rating)}", color = Muted)
                             Text(item.overview.ifBlank { "No description is available." }, color = Color.White)
-                            Text("Catalogue information only. Streaming availability depends on distribution rights.", color = Muted, fontSize = 12.sp)
+                            Text("This page contains catalogue details only. KUSHFLIX does not yet have an authorised video source connected, so playback and offline downloads are not available yet.", color = Muted, fontSize = 12.sp)
                         }
                     },
                     confirmButton = { TextButton(onClick = { selectedItem = null }) { Text("Close", color = Accent) } }
@@ -387,6 +383,69 @@ private fun ErrorPanel(message: String) {
             Text("Catalogue setup needed", color = Color.White, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(5.dp))
             Text(message, color = Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen(modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxSize().padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Profile", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Panel),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    Modifier.size(58.dp).background(Accent, RoundedCornerShape(29.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = "Guest profile", tint = Color.White, modifier = Modifier.size(32.dp))
+                }
+                Column {
+                    Text("Guest profile", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("Your KUSHFLIX experience on this device", color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+        Text("YOUR APP", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Account", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text("Local guest", color = Muted, fontSize = 12.sp)
+                }
+                HorizontalDivider(color = Color(0xFF30394D))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Offline downloads", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text("Not available yet", color = Muted, fontSize = 12.sp)
+                }
+                HorizontalDivider(color = Color(0xFF30394D))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Video playback", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text("Not connected", color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+        Text("ABOUT & CREDITS", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("KUSHFLIX", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Version 0.1.1", color = Muted, fontSize = 12.sp)
+                Text("Movie and series catalogue information and images are provided by TMDB.", color = Color.White, fontSize = 13.sp)
+                Text("This product uses the TMDB API but is not endorsed or certified by TMDB.", color = Muted, fontSize = 12.sp)
+                Text("TMDB provides catalogue metadata, not the video files or distribution rights.", color = Muted, fontSize = 12.sp)
+            }
         }
     }
 }
