@@ -27,6 +27,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug APK
+        env:
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
