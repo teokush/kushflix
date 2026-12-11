@@ -14,16 +14,13 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        val tmdbToken = System.getenv("TMDB_READ_ACCESS_TOKEN") ?: ""
+        buildConfigField("String", "TMDB_READ_ACCESS_TOKEN", "\"$tmdbToken\"")
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-
-    val tmdbToken = System.getenv("TMDB_READ_ACCESS_TOKEN") ?: ""
-    defaultConfig {
-        buildConfigField("String", "TMDB_READ_ACCESS_TOKEN", "\"$tmdbToken\"")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
