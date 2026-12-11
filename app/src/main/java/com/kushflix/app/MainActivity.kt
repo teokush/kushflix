@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -167,10 +169,11 @@ fun KushflixApp() {
                     containerColor = Panel,
                     title = { Text(item.title, color = Color.White, fontWeight = FontWeight.Bold) },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${item.year}  •  ${if (item.mediaType == "tv") "Series" else "Movie"}  •  ★ ${"%.1f".format(item.rating)}", color = Muted)
                             Text(item.overview.ifBlank { "No description is available." }, color = Color.White)
-                            Text("This page contains catalogue details only. KUSHFLIX does not yet have an authorised video source connected, so playback and offline downloads are not available yet.", color = Muted, fontSize = 12.sp)
+                            WhereToWatch(item.mediaType, item.id)
+                            Text("KUSHFLIX does not host this title. Use the services above to watch it legally.", color = Muted, fontSize = 11.sp)
                         }
                     },
                     confirmButton = { TextButton(onClick = { selectedItem = null }) { Text("Close", color = Accent) } }
@@ -269,19 +272,20 @@ private fun ExploreScreen(
     onSelect: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var openArchive by remember { mutableStateOf(false) }
+    var source by remember { mutableIntStateOf(0) }
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(selected = !openArchive, onClick = { openArchive = false }, label = { Text("TMDB catalogue") })
-            FilterChip(selected = openArchive, onClick = { openArchive = true }, label = { Text("Open films") })
+            FilterChip(selected = source == 0, onClick = { source = 0 }, label = { Text("Catalogue") })
+            FilterChip(selected = source == 1, onClick = { source = 1 }, label = { Text("Open films") })
+            FilterChip(selected = source == 2, onClick = { source = 2 }, label = { Text("NASA") })
         }
-        if (openArchive) {
-            OpenFilmCatalogScreen(Modifier.weight(1f))
-        } else {
-            TmdbExploreScreen(query, onQuery, onSelect, Modifier.weight(1f))
+        when (source) {
+            1 -> OpenFilmCatalogScreen(Modifier.weight(1f))
+            2 -> NasaVideoScreen(Modifier.weight(1f))
+            else -> TmdbExploreScreen(query, onQuery, onSelect, Modifier.weight(1f))
         }
     }
 }
@@ -457,7 +461,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Video playback", color = Color.White, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    Text("Not connected", color = Muted, fontSize = 12.sp)
+                    Text("Open films and NASA", color = Muted, fontSize = 12.sp)
                 }
             }
         }
