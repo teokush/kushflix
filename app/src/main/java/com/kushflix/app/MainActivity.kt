@@ -123,8 +123,7 @@ private fun HomeScreen(query: String, onQuery: (String) -> Unit, modifier: Modif
             Column {
                 Text("YOUR NEXT STORY STARTS HERE", color = Color(0xFFD5CCFF), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
-                Text("Discover something
-worth watching.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
+                Text("Discover something worth watching.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
                 Spacer(Modifier.height(8.dp))
                 Text("KUSHFLIX • MOVIES & SERIES", color = Muted, fontSize = 10.sp)
             }
