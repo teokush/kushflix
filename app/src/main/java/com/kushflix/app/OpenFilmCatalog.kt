@@ -42,7 +42,7 @@ private data class ArchiveFilm(
 private object OpenFilmCatalog {
     private const val BASE = "https://archive.org/advancedsearch.php"
 
-    suspend fun search(term: String): List<ArchiveFilm> = withContext(Dispatchers.IO) {
+    suspend fun search(term: String, page: Int = 1): List<ArchiveFilm> = withContext(Dispatchers.IO) {
         val rights = "(licenseurl:*publicdomain* OR licenseurl:*creativecommons.org/licenses/by/* OR licenseurl:*creativecommons.org/licenses/by-sa/* OR licenseurl:*creativecommons.org/licenses/zero/*)"
         val cleanTerm = term.trim().take(80).replace("\\", " ").replace("\"", " ")
         val titleQuery = if (cleanTerm.isBlank()) "" else " AND title:\"" + cleanTerm + "\""
@@ -54,8 +54,8 @@ private object OpenFilmCatalog {
             "fl[]" to "description",
             "fl[]" to "year",
             "fl[]" to "licenseurl",
-            "rows" to "50",
-            "page" to "1",
+            "rows" to "100",
+            "page" to page.toString(),
             "output" to "json",
             "sort[]" to "downloads desc"
         )
@@ -108,6 +108,8 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searched by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(1) }
+    var loadingMore by remember { mutableStateOf(false) }
     var resolving by remember { mutableStateOf(false) }
     var playerUrl by remember { mutableStateOf<String?>(null) }
     var playerTitle by remember { mutableStateOf("") }
@@ -120,7 +122,8 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
         loading = true
         error = null
         try {
-            films = OpenFilmCatalog.search(query)
+            page = 1
+            films = OpenFilmCatalog.search(query, 1)
             searched = true
         } catch (e: Exception) {
             error = e.message ?: "Could not search the open-film archive."
@@ -143,7 +146,7 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(14.dp)
         )
         Spacer(Modifier.height(10.dp))
-        Text("Source: Internet Archive • sorted by downloads", color = ArchiveMuted, fontSize = 11.sp)
+        Text("Internet Archive • 100 results per page • sorted by downloads", color = ArchiveMuted, fontSize = 11.sp)
         Spacer(Modifier.height(10.dp))
         when {
             loading && films.isEmpty() -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -197,11 +200,36 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        if (films.isNotEmpty() && error == null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                OutlinedButton(
+                    enabled = !loading && !loadingMore,
+                    onClick = {
+                        scope.launch {
+                            loadingMore = true
+                            try {
+                                val nextPage = page + 1
+                                val more = OpenFilmCatalog.search(query, nextPage)
+                                if (more.isNotEmpty()) {
+                                    films = (films + more).distinctBy { it.identifier }
+                                    page = nextPage
+                                } else {
+                                    error = "No more matching titles were returned."
+                                }
+                            } catch (e: Exception) {
+                                error = e.message ?: "Could not load more titles."
+                            }
+                            loadingMore = false
+                        }
+                    }
+                ) { Text(if (loadingMore) "Loading…" else "Load more films") }
+            }
+        }
         playError?.let {
             Text(it, color = androidx.compose.ui.graphics.Color(0xFFFF8A80), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
         }
         Text(
-            "Only items whose archive metadata shows a supported public-domain or Creative Commons licence are eligible for in-app playback. Metadata is not independent legal verification; review the source record. Offline downloads are not implemented yet.",
+            "This is a growing open-content catalogue, not the full commercial movie market. Only items whose archive metadata shows a supported public-domain or Creative Commons licence are eligible for in-app playback. Metadata is not independent legal verification; review the source record. Offline downloads are not implemented yet.",
             color = ArchiveMuted,
             fontSize = 10.sp,
             modifier = Modifier.padding(vertical = 8.dp)
