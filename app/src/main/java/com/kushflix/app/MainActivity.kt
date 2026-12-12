@@ -160,7 +160,7 @@ fun KushflixApp() {
             when (selectedTab) {
                 0 -> HomeScreen(query, { query = it }, { selectedTab = 1 }, { selectedItem = it }, Modifier.padding(padding))
                 1 -> ExploreScreen(query, { query = it }, { selectedItem = it }, Modifier.padding(padding))
-                2 -> SimpleScreen("Your downloads", "Offline titles will appear here once licensed download support is added.", Modifier.padding(padding))
+                2 -> DownloadsScreen(Modifier.padding(padding))
                 else -> ProfileScreen(Modifier.padding(padding))
             }
             selectedItem?.let { item ->
@@ -455,7 +455,7 @@ private fun ProfileScreen(modifier: Modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Offline downloads", color = Color.White, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
-                    Text("Not available yet", color = Muted, fontSize = 12.sp)
+                    Text("Open films and NASA", color = Muted, fontSize = 12.sp)
                 }
                 HorizontalDivider(color = Color(0xFF30394D))
                 Row(verticalAlignment = Alignment.CenterVertically) {

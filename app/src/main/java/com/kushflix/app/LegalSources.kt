@@ -256,6 +256,8 @@ fun NasaVideoScreen(modifier: Modifier = Modifier) {
     var resolving by remember { mutableStateOf(false) }
     var playerUrl by remember { mutableStateOf<String?>(null) }
     var playerTitle by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(query) {
@@ -310,29 +312,51 @@ fun NasaVideoScreen(modifier: Modifier = Modifier) {
                                 video.description.ifBlank { "No description supplied." },
                                 color = Color(0xFFD0D5E0), fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis
                             )
-                            Button(
-                                enabled = !resolving,
-                                onClick = {
-                                    scope.launch {
-                                        resolving = true
-                                        error = null
-                                        try {
-                                            val url = NasaLibrary.resolve(video.nasaId)
-                                            playerTitle = video.title
-                                            playerUrl = url
-                                        } catch (e: Exception) {
-                                            error = e.message ?: "Could not prepare this video."
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    enabled = !resolving,
+                                    onClick = {
+                                        scope.launch {
+                                            resolving = true
+                                            notice = null
+                                            try {
+                                                val url = NasaLibrary.resolve(video.nasaId)
+                                                playerTitle = video.title
+                                                playerUrl = url
+                                            } catch (e: Exception) {
+                                                notice = e.message ?: "Could not prepare this video."
+                                            }
+                                            resolving = false
                                         }
-                                        resolving = false
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = LsAccent),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp)
-                            ) { Text(if (resolving) "Checking…" else "Play", fontSize = 12.sp) }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = LsAccent),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp)
+                                ) { Text(if (resolving) "Checking…" else "Play", fontSize = 12.sp) }
+                                OutlinedButton(
+                                    enabled = !resolving,
+                                    onClick = {
+                                        scope.launch {
+                                            resolving = true
+                                            notice = null
+                                            try {
+                                                val url = NasaLibrary.resolve(video.nasaId)
+                                                notice = OfflineVideos.start(context, "nasa-" + video.nasaId, video.title, url)
+                                            } catch (e: Exception) {
+                                                notice = e.message ?: "Could not start the download."
+                                            }
+                                            resolving = false
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp)
+                                ) { Text("Download", fontSize = 12.sp) }
+                            }
                         }
                     }
                 }
             }
+        }
+        notice?.let {
+            Text(it, color = LsAccent, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
         }
         Text(
             "NASA media is generally not copyrighted, but some items show third-party material. Check each item's record on images.nasa.gov before reusing it.",

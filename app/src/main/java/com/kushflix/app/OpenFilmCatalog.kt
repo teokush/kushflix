@@ -114,6 +114,7 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
     var playerUrl by remember { mutableStateOf<String?>(null) }
     var playerTitle by remember { mutableStateOf("") }
     var playError by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -188,11 +189,31 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                                 ) {
                                     Text(if (resolving) "Checking…" else "Play", fontSize = 12.sp)
                                 }
+                                OutlinedButton(
+                                    enabled = !resolving,
+                                    onClick = {
+                                        scope.launch {
+                                            resolving = true
+                                            playError = null
+                                            notice = null
+                                            try {
+                                                val video = resolveArchiveVideo(film.identifier)
+                                                notice = OfflineVideos.start(context, "ia-" + film.identifier, film.title, video.url)
+                                            } catch (e: Exception) {
+                                                playError = e.message ?: "Could not start the download."
+                                            }
+                                            resolving = false
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp)
+                                ) {
+                                    Text("Download", fontSize = 12.sp)
+                                }
                                 TextButton(
                                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(film.itemUrl))) },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)
                                 ) {
-                                    Text("Source record ↗", color = ArchiveAccent, fontSize = 11.sp)
+                                    Text("Source ↗", color = ArchiveAccent, fontSize = 11.sp)
                                 }
                             }
                         }
@@ -225,11 +246,14 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                 ) { Text(if (loadingMore) "Loading…" else "Load more films") }
             }
         }
+        notice?.let {
+            Text(it, color = ArchiveAccent, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+        }
         playError?.let {
             Text(it, color = androidx.compose.ui.graphics.Color(0xFFFF8A80), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
         }
         Text(
-            "This is a growing open-content catalogue, not the full commercial movie market. Only items whose archive metadata shows a supported public-domain or Creative Commons licence are eligible for in-app playback. Metadata is not independent legal verification; review the source record. Offline downloads are not implemented yet.",
+            "This is a growing open-content catalogue, not the full commercial movie market. Only items whose archive metadata shows a supported public-domain or Creative Commons licence are eligible for in-app playback. Metadata is not independent legal verification; review the source record. Downloaded films are saved on this phone and play offline from the Downloads tab.",
             color = ArchiveMuted,
             fontSize = 10.sp,
             modifier = Modifier.padding(vertical = 8.dp)
