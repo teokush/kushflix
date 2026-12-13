@@ -36,11 +36,6 @@ object LibraryOfCongressProvider : KushflixCatalogProvider {
                 for (i in 0 until results.length()) {
                     val item = results.optJSONObject(i) ?: continue
                     val itemUrl = item.optString("id").takeIf { it.startsWith("http") } ?: continue
-                    val onlineFormats = item.optJSONArray("online_format")
-                    val hasVideo = onlineFormats?.let { formats ->
-                        (0 until formats.length()).any { formats.optString(it).contains("video", ignoreCase = true) }
-                    } ?: false
-                    if (!hasVideo) continue
                     val title = item.optString("title").takeIf { it.isNotBlank() } ?: continue
                     val description = item.optString("description")
                         .replace(Regex("<[^>]*>"), " ")
