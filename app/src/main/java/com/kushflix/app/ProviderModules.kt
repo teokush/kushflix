@@ -103,8 +103,8 @@ data class ProviderModuleInfo(
 )
 
 object ProviderModuleRegistry {
-    val catalogProviders: List<KushflixCatalogProvider> = listOf(InternetArchiveProvider)
-    val playbackProviders: List<KushflixPlaybackProvider> = listOf(InternetArchiveProvider)
+    val catalogProviders: List<KushflixCatalogProvider> = listOf(InternetArchiveProvider, WikimediaCommonsProvider)
+    val playbackProviders: List<KushflixPlaybackProvider> = listOf(InternetArchiveProvider, WikimediaCommonsProvider)
 
     val modules = listOf(
         ProviderModuleInfo(
@@ -113,6 +113,13 @@ object ProviderModuleRegistry {
             category = "Public-domain / openly licensed video",
             status = "Connected native catalogue + playback adapter",
             detail = "Registered through the provider interfaces. Searches public-domain / selected Creative Commons items and rechecks source licence metadata before resolving a playable file."
+        ),
+        ProviderModuleInfo(
+            id = "wikimedia-commons-open",
+            name = "Wikimedia Commons",
+            category = "Public-domain / openly licensed video",
+            status = "Connected native catalogue + playback adapter",
+            detail = "Searches Commons video files and rechecks public-domain, CC0, CC BY or CC BY-SA licence metadata before playback."
         ),
         ProviderModuleInfo(
             id = "tmdb-metadata",
