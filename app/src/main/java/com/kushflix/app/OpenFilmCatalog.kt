@@ -174,9 +174,17 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                                             resolving = true
                                             playError = null
                                             try {
-                                                val video = resolveArchiveVideo(film.identifier)
+                                                val providerTitle = ProviderTitle(
+                                                    providerId = InternetArchiveProvider.providerId,
+                                                    contentId = film.identifier,
+                                                    title = film.title,
+                                                    description = film.description,
+                                                    licenceUrl = film.licenseUrl
+                                                )
+                                                val source = InternetArchiveProvider.resolve(providerTitle)
+                                                    ?: throw IllegalStateException("No playable authorised source was returned.")
                                                 playerTitle = film.title
-                                                playerUrl = video.url
+                                                playerUrl = source.url
                                             } catch (e: Exception) {
                                                 playError = e.message ?: "Could not prepare this video."
                                             }
