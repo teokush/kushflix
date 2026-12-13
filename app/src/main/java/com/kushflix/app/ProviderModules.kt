@@ -116,10 +116,10 @@ object ProviderModuleRegistry {
         ),
         ProviderModuleInfo(
             id = "wikimedia-commons-open",
-            name = "Wikimedia Commons",
+            name = "Wikimedia Commons + Blender Open Movies",
             category = "Public-domain / openly licensed video",
             status = "Connected native catalogue + playback adapter",
-            detail = "Searches Commons video files and rechecks public-domain, CC0, CC BY or CC BY-SA licence metadata before playback."
+            detail = "Starts with Blender open-movie video files, then supports Commons video search. Direct playback is rechecked against public-domain, CC0, CC BY or CC BY-SA licence metadata."
         ),
         ProviderModuleInfo(
             id = "tmdb-metadata",
