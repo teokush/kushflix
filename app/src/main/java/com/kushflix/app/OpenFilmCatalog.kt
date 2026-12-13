@@ -29,7 +29,7 @@ private val ArchivePanel = androidx.compose.ui.graphics.Color(0xFF151B2A)
 private val ArchiveAccent = androidx.compose.ui.graphics.Color(0xFF7657FF)
 private val ArchiveMuted = androidx.compose.ui.graphics.Color(0xFF9AA4B8)
 
-private data class ArchiveFilm(
+internal data class ArchiveFilm(
     val identifier: String,
     val title: String,
     val description: String,
@@ -39,11 +39,11 @@ private data class ArchiveFilm(
     val itemUrl: String get() = "https://archive.org/details/" + identifier
 }
 
-private object OpenFilmCatalog {
+internal object OpenFilmCatalog {
     private const val BASE = "https://archive.org/advancedsearch.php"
 
     suspend fun search(term: String, page: Int = 1): List<ArchiveFilm> = withContext(Dispatchers.IO) {
-        val rights = "(licenseurl:*publicdomain* OR licenseurl:*creativecommons.org/licenses/by/* OR licenseurl:*creativecommons.org/licenses/by-sa/* OR licenseurl:*creativecommons.org/licenses/zero/*)"
+        val rights = "licenseurl:http*" // Fetch items with a licence URL; apply the supported licence allow-list locally below.
         val cleanTerm = term.trim().take(80).replace("\\", " ").replace("\"", " ")
         val titleQuery = if (cleanTerm.isBlank()) "" else " AND title:\"" + cleanTerm + "\""
         val q = "mediatype:movies AND " + rights + titleQuery
@@ -84,7 +84,7 @@ private object OpenFilmCatalog {
                     val allowedMetadata = lower.contains("publicdomain") ||
                         lower.contains("creativecommons.org/licenses/by/") ||
                         lower.contains("creativecommons.org/licenses/by-sa/") ||
-                        lower.contains("creativecommons.org/licenses/zero/")
+                        (lower.contains("creativecommons.org/licenses/zero/") || lower.contains("creativecommons.org/publicdomain/zero/"))
                     if (!allowedMetadata) continue
                     add(ArchiveFilm(
                         identifier,
@@ -174,9 +174,17 @@ fun OpenFilmCatalogScreen(modifier: Modifier = Modifier) {
                                             resolving = true
                                             playError = null
                                             try {
-                                                val video = resolveArchiveVideo(film.identifier)
+                                                val providerTitle = ProviderTitle(
+                                                    providerId = InternetArchiveProvider.providerId,
+                                                    contentId = film.identifier,
+                                                    title = film.title,
+                                                    description = film.description,
+                                                    licenceUrl = film.licenseUrl
+                                                )
+                                                val source = InternetArchiveProvider.resolve(providerTitle)
+                                                    ?: throw IllegalStateException("No playable authorised source was returned.")
                                                 playerTitle = film.title
-                                                playerUrl = video.url
+                                                playerUrl = source.url
                                             } catch (e: Exception) {
                                                 playError = e.message ?: "Could not prepare this video."
                                             }
