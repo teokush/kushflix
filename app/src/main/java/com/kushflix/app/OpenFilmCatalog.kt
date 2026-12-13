@@ -29,7 +29,7 @@ private val ArchivePanel = androidx.compose.ui.graphics.Color(0xFF151B2A)
 private val ArchiveAccent = androidx.compose.ui.graphics.Color(0xFF7657FF)
 private val ArchiveMuted = androidx.compose.ui.graphics.Color(0xFF9AA4B8)
 
-private data class ArchiveFilm(
+internal data class ArchiveFilm(
     val identifier: String,
     val title: String,
     val description: String,
@@ -39,7 +39,7 @@ private data class ArchiveFilm(
     val itemUrl: String get() = "https://archive.org/details/" + identifier
 }
 
-private object OpenFilmCatalog {
+internal object OpenFilmCatalog {
     private const val BASE = "https://archive.org/advancedsearch.php"
 
     suspend fun search(term: String, page: Int = 1): List<ArchiveFilm> = withContext(Dispatchers.IO) {
