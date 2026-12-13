@@ -88,7 +88,7 @@ object WikimediaCommonsProvider : KushflixCatalogProvider, KushflixPlaybackProvi
             URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
         }
         val connection = URL("$API?$query").openConnection() as HttpURLConnection
-        try {
+        return try {
             connection.setRequestProperty("User-Agent", "KUSHFLIX/0.4 open-media-catalogue")
             connection.connectTimeout = 15000
             connection.readTimeout = 20000
