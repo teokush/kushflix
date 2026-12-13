@@ -15,12 +15,22 @@ object WikimediaCommonsProvider : KushflixCatalogProvider, KushflixPlaybackProvi
 
     override suspend fun search(query: String): List<ProviderTitle> = withContext(Dispatchers.IO) {
         val term = query.trim().take(80)
-        val expression = if (term.isBlank()) "filemime:video film" else "filemime:video $term"
-        val root = request(mapOf(
-            "action" to "query", "generator" to "search", "gsrsearch" to expression,
-            "gsrnamespace" to "6", "gsrlimit" to "40", "prop" to "imageinfo",
-            "iiprop" to "url|extmetadata", "format" to "json"
-        ))
+        val params = if (term.isBlank()) {
+            mapOf(
+                "action" to "query", "generator" to "categorymembers",
+                "gcmtitle" to "Category:Blender_movies", "gcmtype" to "file",
+                "gcmlimit" to "40", "prop" to "imageinfo",
+                "iiprop" to "url|extmetadata", "format" to "json"
+            )
+        } else {
+            mapOf(
+                "action" to "query", "generator" to "search",
+                "gsrsearch" to "filemime:video $term", "gsrnamespace" to "6",
+                "gsrlimit" to "40", "prop" to "imageinfo",
+                "iiprop" to "url|extmetadata", "format" to "json"
+            )
+        }
+        val root = request(params)
         val pages = root.optJSONObject("query")?.optJSONObject("pages") ?: return@withContext emptyList()
         buildList {
             val keys = pages.keys()
