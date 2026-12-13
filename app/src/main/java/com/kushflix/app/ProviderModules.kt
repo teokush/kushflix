@@ -56,7 +56,44 @@ interface KushflixPlaybackProvider {
     suspend fun resolve(title: ProviderTitle): PlaybackSource?
 }
 
-/** Metadata describing integrations; implementations are registered explicitly in app code. */
+/** Native adapter for the existing Internet Archive public-domain / openly licensed catalogue. */
+object InternetArchiveProvider : KushflixCatalogProvider, KushflixPlaybackProvider {
+    override val providerId: String = "internet-archive-open"
+    override val displayName: String = "Internet Archive Open Films"
+
+    override suspend fun search(query: String): List<ProviderTitle> =
+        OpenFilmCatalog.search(query).map { film ->
+            ProviderTitle(
+                providerId = providerId,
+                contentId = film.identifier,
+                title = film.title,
+                description = film.description,
+                licenceUrl = film.licenseUrl
+            )
+        }
+
+    override suspend fun resolve(title: ProviderTitle): PlaybackSource? {
+        require(title.providerId == providerId) { "This title belongs to a different provider." }
+        val licence = title.licenceUrl?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("The source record has no licence metadata.")
+        // The resolver independently rechecks archive metadata before returning a playable URL.
+        val video = resolveArchiveVideo(title.contentId)
+        val extension = video.fileName.substringAfterLast('.', "").lowercase()
+        val mime = when (extension) {
+            "mp4", "m4v" -> "video/mp4"
+            "webm" -> "video/webm"
+            else -> null
+        }
+        return PlaybackSource(
+            url = video.url,
+            mimeType = mime,
+            displayName = video.fileName,
+            licenceUrl = licence
+        )
+    }
+}
+
+/** Implementations are registered explicitly in app code; external binaries are never loaded. */
 data class ProviderModuleInfo(
     val id: String,
     val name: String,
@@ -66,13 +103,16 @@ data class ProviderModuleInfo(
 )
 
 object ProviderModuleRegistry {
+    val catalogProviders: List<KushflixCatalogProvider> = listOf(InternetArchiveProvider)
+    val playbackProviders: List<KushflixPlaybackProvider> = listOf(InternetArchiveProvider)
+
     val modules = listOf(
         ProviderModuleInfo(
             id = "internet-archive-open",
             name = "Open Films",
             category = "Public-domain / openly licensed video",
-            status = "Existing integration",
-            detail = "KUSHFLIX already has an Internet Archive catalogue and a licence-checking playback path. Availability depends on the individual item's rights and file."
+            status = "Connected native catalogue + playback adapter",
+            detail = "Registered through the provider interfaces. Searches public-domain / selected Creative Commons items and rechecks source licence metadata before resolving a playable file."
         ),
         ProviderModuleInfo(
             id = "tmdb-metadata",
