@@ -103,7 +103,7 @@ data class ProviderModuleInfo(
 )
 
 object ProviderModuleRegistry {
-    val catalogProviders: List<KushflixCatalogProvider> = listOf(InternetArchiveProvider, WikimediaCommonsProvider)
+    val catalogProviders: List<KushflixCatalogProvider> = listOf(InternetArchiveProvider, WikimediaCommonsProvider, LibraryOfCongressProvider)
     val playbackProviders: List<KushflixPlaybackProvider> = listOf(InternetArchiveProvider, WikimediaCommonsProvider)
 
     val modules = listOf(
@@ -120,6 +120,13 @@ object ProviderModuleRegistry {
             category = "Public-domain / openly licensed video",
             status = "Connected native catalogue + playback adapter",
             detail = "Starts with Blender open-movie video files, then supports Commons video search. Direct playback is rechecked against public-domain, CC0, CC BY or CC BY-SA licence metadata."
+        ),
+        ProviderModuleInfo(
+            id = "loc-national-screening-room",
+            name = "Library of Congress — National Screening Room",
+            category = "Film archive / historical cinema",
+            status = "Connected searchable catalogue",
+            detail = "Searches the official Library of Congress collection. Viewing opens the original loc.gov item page because rights and permitted reuse vary by individual film."
         ),
         ProviderModuleInfo(
             id = "tmdb-metadata",
@@ -180,6 +187,7 @@ fun ProviderModulesScreen(modifier: Modifier = Modifier) {
             }
         }
         item { WikimediaCommonsBrowseSection() }
+        item { LibraryOfCongressBrowseSection() }
         item {
             Text(
                 "Security rule: modules are not downloaded and executed as code. Each provider must be reviewed, have documented reuse rights, identify its content source, and return media only when distribution is authorised.",
