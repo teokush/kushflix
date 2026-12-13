@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -127,7 +128,7 @@ fun KushflixApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     var selectedItem by remember { mutableStateOf<CatalogItem?>(null) }
-    val titles = listOf("Home", "Explore", "Downloads", "Profile")
+    val titles = listOf("Home", "Explore", "Downloads", "Sources", "Profile")
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -139,7 +140,7 @@ fun KushflixApp() {
             containerColor = Ink,
             bottomBar = {
                 NavigationBar(containerColor = Color(0xFF101522)) {
-                    val icons = listOf(Icons.Default.Home, Icons.Default.Explore, Icons.Default.Download, Icons.Default.Person)
+                    val icons = listOf(Icons.Default.Home, Icons.Default.Explore, Icons.Default.Download, Icons.Default.VideoLibrary, Icons.Default.Person)
                     titles.forEachIndexed { index, label ->
                         NavigationBarItem(
                             selected = selectedTab == index,
@@ -159,6 +160,7 @@ fun KushflixApp() {
                 0 -> HomeScreen(query, { query = it }, { selectedTab = 1 }, { selectedItem = it }, Modifier.padding(padding))
                 1 -> ExploreScreen(query, { query = it }, { selectedItem = it }, Modifier.padding(padding))
                 2 -> SimpleScreen("Your downloads", "Offline titles will appear here once licensed download support is added.", Modifier.padding(padding))
+                3 -> ProviderModulesScreen(Modifier.padding(padding))
                 else -> ProfileScreen(Modifier.padding(padding))
             }
             selectedItem?.let { item ->
