@@ -43,7 +43,7 @@ internal object OpenFilmCatalog {
     private const val BASE = "https://archive.org/advancedsearch.php"
 
     suspend fun search(term: String, page: Int = 1): List<ArchiveFilm> = withContext(Dispatchers.IO) {
-        val rights = "(licenseurl:http*publicdomain* OR licenseurl:http*by/* OR licenseurl:http*by-sa/* OR licenseurl:http*publicdomain/zero/* OR licenseurl:http*licenses/zero/*)"
+        val rights = "licenseurl:http*" // Fetch items with a licence URL; apply the supported licence allow-list locally below.
         val cleanTerm = term.trim().take(80).replace("\\", " ").replace("\"", " ")
         val titleQuery = if (cleanTerm.isBlank()) "" else " AND title:\"" + cleanTerm + "\""
         val q = "mediatype:movies AND " + rights + titleQuery
