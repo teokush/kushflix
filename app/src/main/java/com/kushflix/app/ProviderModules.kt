@@ -180,7 +180,6 @@ fun ProviderModulesScreen(modifier: Modifier = Modifier) {
             }
         }
         item { WikimediaCommonsBrowseSection() }
-        item { WikimediaCommonsBrowseSection() }
         item {
             Text(
                 "Security rule: modules are not downloaded and executed as code. Each provider must be reviewed, have documented reuse rights, identify its content source, and return media only when distribution is authorised.",
