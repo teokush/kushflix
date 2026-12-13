@@ -25,3 +25,4 @@ Only stream or distribute films and episodes that you own or are authorized to u
 KUSHFLIX now has a native provider-module screen and reviewed adapter contracts (`KushflixCatalogProvider` and `KushflixPlaybackProvider`). Integrations are registered as native app code; the app does not execute downloaded module binaries. Internet Archive remains the existing open-content playback integration, while TMDB is metadata-only.
 
 The Synthetiq Modules repository is listed as a research candidate, not bundled. Its public repository describes itself as binary-only, does not publish editable module source, declares no repository licence, and targets Synthetiq Player 9.0.112+. Before reuse, obtain the owner's permission/licence and a documented API or source-level integration contract. This avoids redistributing opaque packages or implying compatibility that has not been tested.
+
